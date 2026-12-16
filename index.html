@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ردیاب مطالعه | Study Tracker Pro</title>
+    <meta
+      name="description"
+      content="ردیاب مطالعه با تایمر، برنامه هفتگی، مربی هوشمند و خروجی PDF"
+    />
+    <meta name="theme-color" content="#0a0a1a" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fa_IR" />
+    <meta property="og:title" content="ردیاب مطالعه | Study Tracker Pro" />
+    <meta
+      property="og:description"
+      content="ردیاب مطالعه با تایمر، برنامه هفتگی، مربی هوشمند و خروجی PDF"
+    />
+    <meta property="og:url" content="https://study.2096.ir" />
+    <meta property="og:image" content="https://study.2096.ir/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="ردیاب مطالعه" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {"@context":"https://schema.org","@type":"WebApplication","name":"ردیاب مطالعه","url":"https://study.2096.ir/","applicationCategory":"EducationalApplication","operatingSystem":"Any","inLanguage":"fa","offers":{"@type":"Offer","price":"0","priceCurrency":"IRR"}}
+    </script>
+    <link rel="canonical" href="https://study.2096.ir/" />
+    <link rel="icon" type="image/svg+xml" href="icon.svg" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link
+      rel="preload"
+      href="fonts/atousa1.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+    />
+    <link rel="stylesheet" href="style.css?v=13" />
+    <script src="analytics.js?v=13" defer></script>
+    <script src="extras.js?v=13" defer></script>
+    <script src="app.js?v=13" defer></script>
+  </head>
+  <body>
+    <div class="main-wrapper">
+      <header class="header-card">
+        <h1 class="title">📖 ردیاب مطالعه</h1>
+        <p class="subtitle">پیشرفتت رو ببین، انگیزه بگیر، ادامه بده!</p>
+      </header>
+
+      <div class="glass-card row row-center goal-label" id="backupReminder" hidden>
+        <span>مدتی است پشتیبان نگرفته‌ای.</span>
+        <button type="button" id="reminderBackup" class="btn btn-success btn-sm">پشتیبان بگیر</button>
+        <button type="button" id="reminderLater" class="btn btn-outline btn-sm">بعداً</button>
+      </div>
+
+      <section class="stats-grid" aria-label="آمار مطالعه">
+        <div class="stat-card">
+          <div class="stat-icon">🔥</div>
+          <div class="stat-value" id="streakDays">۰</div>
+          <div class="stat-label">روز پشت سر هم</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🏆</div>
+          <div class="stat-value" id="bestDay">-</div>
+          <div class="stat-label">بهترین روز</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">⏱️</div>
+          <div class="stat-value" id="totalStudy">۰ دقیقه</div>
+          <div class="stat-label">کل مطالعه</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">📊</div>
+          <div class="stat-value" id="progressPercent">۰٪</div>
+          <div class="stat-label">پیشرفت هدف</div>
+        </div>
+      </section>
+
+      <section class="glass-card" id="timerCard">
+        <h2 class="card-title">⏱️ تایمر مطالعه</h2>
+        <div class="timer-display" id="timerDisplay" role="timer">۲۵:۰۰</div>
+        <div class="timer-subject" id="timerSubject">-</div>
+        <div class="row row-center spaced" id="presetRow">
+          <button type="button" class="timer-preset-btn active" data-min="25">
+            ۲۵ دقیقه
+          </button>
+          <button type="button" class="timer-preset-btn" data-min="45">
+            ۴۵ دقیقه
+          </button>
+          <button type="button" class="timer-preset-btn" data-min="60">
+            ۶۰ دقیقه
+          </button>
+          <button type="button" class="timer-preset-btn" data-min="90">
+            ۹۰ دقیقه
+          </button>
+        </div>
+        <div class="row row-center spaced">
+          <input
+            type="number"
+            id="customTimerInput"
+            class="input-field input-narrow"
+            min="1"
+            max="600"
+            value="25"
+            aria-label="مدت تایمر به دقیقه"
+          />
+          <button
+            type="button"
+            id="timerSetBtn"
+            class="btn btn-outline btn-sm"
+          >
+            تنظیم
+          </button>
+        </div>
+        <div class="row row-center spaced goal-label">
+          <label><input type="checkbox" id="pomodoroCheck" /> پومودورو (استراحت خودکار)</label>
+          <label><input type="checkbox" id="notifyCheck" /> اعلان پایان</label>
+        </div>
+        <div class="row row-center spaced goal-label" id="breakBox" hidden>
+          <span id="breakText"></span>
+          <button type="button" id="breakStop" class="btn btn-outline btn-xs">رد کردن</button>
+        </div>
+        <div class="timer-controls">
+          <button type="button" id="timerStartBtn" class="btn btn-primary" disabled>
+            ▶ شروع
+          </button>
+          <button type="button" id="timerPauseBtn" class="btn btn-warning" disabled>
+            ⏸ مکث
+          </button>
+          <button
+            type="button"
+            id="timerResetBtn"
+            class="btn btn-outline btn-sm"
+            aria-label="بازنشانی تایمر"
+          >
+            ↻
+          </button>
+          <button type="button" id="timerAddBtn" class="btn btn-success btn-sm">
+            ＋ ثبت
+          </button>
+        </div>
+        <div class="timer-subject">
+          <input
+            type="text"
+            id="timerSubjectInput"
+            class="input-field input-wide"
+            placeholder="نام درس برای تایمر..."
+            list="subjectList"
+            maxlength="60"
+            autocomplete="off"
+            aria-label="نام درس برای تایمر"
+          />
+        </div>
+      </section>
+
+      <section class="glass-card">
+        <div class="tabs" role="tablist" id="tabs">
+          <button
+            type="button"
+            class="tab-btn active"
+            role="tab"
+            aria-selected="true"
+            data-tab="today"
+            id="btn-today"
+            aria-controls="tab-today"
+          >
+            📋 امروز
+          </button>
+          <button
+            type="button"
+            class="tab-btn"
+            role="tab"
+            aria-selected="false"
+            data-tab="weekly"
+            id="btn-weekly"
+            aria-controls="tab-weekly"
+            tabindex="-1"
+          >
+            📅 گزارش هفتگی
+          </button>
+          <button
+            type="button"
+            class="tab-btn"
+            role="tab"
+            aria-selected="false"
+            data-tab="coach"
+            id="btn-coach"
+            aria-controls="tab-coach"
+            tabindex="-1"
+          >
+            🤖 مربی هوشمند
+          </button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="plan" id="btn-plan" aria-controls="tab-plan" tabindex="-1">
+            🧭 برنامه و آمار
+          </button>
+        </div>
+
+        <div class="tab-content active" id="tab-today" role="tabpanel" aria-labelledby="btn-today">
+          <div class="row spaced">
+            <label class="goal-label" for="dateInput">📅 ثبت و نمایش برای:</label>
+            <select id="dateInput" class="input-field input-wide"></select>
+          </div>
+          <h2 class="card-title">✨ ثبت سریع با جمله</h2>
+          <div class="row spaced">
+            <input
+              type="text"
+              id="quickInput"
+              class="input-field"
+              placeholder="مثلاً: ریاضی دو ساعت و نیم"
+              maxlength="120"
+              autocomplete="off"
+              aria-label="ثبت سریع با جمله"
+            />
+            <button type="button" id="quickBtn" class="btn btn-outline">
+              ✨ ثبت هوشمند
+            </button>
+          </div>
+          <h2 class="card-title">➕ افزودن درس جدید</h2>
+          <div class="row spaced">
+            <input
+              type="text"
+              id="subjectInput"
+              class="input-field"
+              placeholder="نام درس..."
+              list="subjectList"
+              maxlength="60"
+              autocomplete="off"
+              aria-label="نام درس"
+            />
+            <input
+              type="number"
+              id="minutesInput"
+              class="input-field input-narrow"
+              step="1"
+              min="1"
+              value="30"
+              aria-label="مدت مطالعه"
+            />
+            <div class="unit-toggle" id="unitToggle">
+              <button type="button" class="unit-btn active" data-unit="min">
+                دقیقه
+              </button>
+              <button type="button" class="unit-btn" data-unit="hour">
+                ساعت
+              </button>
+            </div>
+            <input
+              type="text"
+              id="noteInput"
+              class="input-field"
+              placeholder="یادداشت"
+              maxlength="200"
+              aria-label="یادداشت"
+            />
+            <button type="button" id="addButton" class="btn btn-primary">
+              ＋ افزودن
+            </button>
+            <button type="button" id="cancelEditBtn" class="btn btn-outline" hidden>
+              انصراف
+            </button>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th class="sortable" data-sort="subject"><button type="button" class="th-btn">📖 درس</button></th>
+                  <th class="sortable" data-sort="minutes" aria-sort="descending"><button type="button" class="th-btn">⏱ مدت</button></th>
+                  <th>📝 یادداشت</th>
+                  <th>📅 تاریخ</th>
+                  <th>⚙️</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="tab-content" id="tab-weekly" role="tabpanel" aria-labelledby="btn-weekly">
+          <div class="row between spaced">
+            <h2 class="card-title flush">📅 گزارش هفتگی</h2>
+            <button type="button" id="exportWeeklyPdfBtn" class="btn btn-success btn-sm">
+              📄 PDF هفتگی
+            </button>
+          </div>
+          <p class="weekly-summary" id="weeklySummary"></p>
+          <div class="table-wrapper">
+            <div class="weekly-grid" id="weeklyGrid"></div>
+          </div>
+        </div>
+
+        <div class="tab-content" id="tab-coach" role="tabpanel" aria-labelledby="btn-coach">
+          <h2 class="card-title">🤖 مربی هوشمند</h2>
+          <div id="coachBody"></div>
+        </div>
+
+        <div class="tab-content" id="tab-plan" role="tabpanel" aria-labelledby="btn-plan">
+          <h2 class="card-title">🗓 برنامه این هفته</h2>
+          <div class="row spaced">
+            <select id="planDay" class="input-field" aria-label="روز"></select>
+            <input id="planSubject" class="input-field" placeholder="نام درس" maxlength="60" list="subjectList" aria-label="درس برنامه" />
+            <input id="planMinutes" type="number" class="input-field input-narrow" min="1" max="1440" value="60" aria-label="دقیقه" />
+            <button type="button" id="planAdd" class="btn btn-primary">＋ افزودن</button>
+          </div>
+          <ul id="planList" class="extra-list"></ul>
+          <h2 class="card-title">⏳ شمارش معکوس امتحان</h2>
+          <div class="row spaced">
+            <input id="examName" class="input-field" placeholder="نام امتحان" maxlength="60" aria-label="نام امتحان" />
+            <select id="examDate" class="input-field" aria-label="تاریخ امتحان"></select>
+            <button type="button" id="examSave" class="btn btn-outline">ثبت</button>
+          </div>
+          <p id="examText" class="weekly-summary"></p>
+          <div class="row between spaced">
+            <button type="button" id="monthPrev" class="btn btn-outline btn-sm">ماه قبل</button>
+            <h2 class="card-title flush" id="monthTitle"></h2>
+            <button type="button" id="monthNext" class="btn btn-outline btn-sm">ماه بعد</button>
+          </div>
+          <div id="heatmap" class="heatmap"></div>
+          <h2 class="card-title">📚 آمار هر درس</h2>
+          <ul id="subjectStats" class="extra-list"></ul>
+        </div>
+      </section>
+
+      <section class="glass-card">
+        <div class="row row-center spaced">
+          <span class="goal-label">🎯 هدف روزانه:</span>
+          <input
+            type="number"
+            id="goalInput"
+            class="input-field input-narrow"
+            value="120"
+            min="1"
+            step="5"
+            aria-label="هدف روزانه"
+          />
+          <div class="unit-toggle" id="goalUnitToggle">
+            <button type="button" class="unit-btn active" data-unit="min">
+              دقیقه
+            </button>
+            <button type="button" class="unit-btn" data-unit="hour">
+              ساعت
+            </button>
+          </div>
+          <button
+            type="button"
+            id="goalSetBtn"
+            class="btn btn-outline btn-sm"
+            aria-label="ثبت هدف"
+          >
+            ✓
+          </button>
+        </div>
+        <div class="progress-head">
+          <span>📈 پیشرفت</span>
+          <span id="progressText">۰ دقیقه / ۲ ساعت</span>
+        </div>
+        <div
+          class="progress-track"
+          role="progressbar"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+          id="progressTrack"
+        >
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <div class="encourage">
+          <span class="encourage-emoji" id="encouragementEmoji">🎯</span>
+          <span class="encourage-text" id="encouragementText">شروع کن!</span>
+        </div>
+        <div class="row row-center spaced">
+          <button type="button" id="exportPdfBtn" class="btn btn-success">
+            📄 PDF امروز
+          </button>
+          <button type="button" id="backupBtn" class="btn btn-outline">
+            💾 پشتیبان‌گیری
+          </button>
+          <button type="button" id="restoreBtn" class="btn btn-outline">
+            📂 بازیابی
+          </button>
+          <button type="button" id="clearAllBtn" class="btn btn-danger">
+            🗑 حذف همه
+          </button>
+          <input type="file" id="restoreInput" accept="application/json" hidden />
+        </div>
+      </section>
+
+      <section class="glass-card">
+        <h2 class="card-title">درباره ردیاب مطالعه</h2>
+        <p class="coach-text">ردیاب مطالعه ابزاری برای دانش‌آموزان و دانشجویان است: تایمر پومودورو، برنامه هفتگی، تقویم شمسی مطالعه، آمار هر درس و شمارش معکوس امتحان. بدون ثبت‌نام کار می‌کند و داده‌هایت روی دستگاه خودت می‌ماند.</p>
+      </section>
+    </div>
+
+    <datalist id="subjectList"></datalist>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="print-area" id="printArea" aria-hidden="true"></div>
+
+    <footer class="site-footer">
+      <div class="footer-links">
+        <span>❤️ ساخته شده توسط آتوسا وحید </span><span>|</span
+        ><span>© 2026</span>
+      </div>
+    </footer>
+  </body>
+</html>
